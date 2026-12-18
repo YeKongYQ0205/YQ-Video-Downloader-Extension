@@ -4,22 +4,24 @@
 
 在 Chrome 或 Edge 的弹窗和侧边栏中选择视频、画质和文件名，由 Windows 本地组件下载、合并和校验文件。支持批量处理、暂停续传、重复提醒和下载前空间检查。
 
-**[下载 v1.0.0 安装向导](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/download/v1.0.0/YQ-Video-Downloader-Extension-v1.0.0-Win11-x64.exe)**　·　[手动安装 ZIP](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/download/v1.0.0/YQ-Video-Downloader-Extension-v1.0.0-Win11-x64.zip)　·　[全部文件与测试报告](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/tag/v1.0.0)
+**[下载 v1.0.1 安装向导](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/download/v1.0.1/YQ-Video-Downloader-Extension-v1.0.1-Win11-x64.exe)**　·　[手动安装 ZIP](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/download/v1.0.1/YQ-Video-Downloader-Extension-v1.0.1-Win11-x64.zip)　·　[全部文件与测试报告](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/tag/v1.0.1)
 
 适用环境为 **Windows 11 x64、Chrome 或 Microsoft Edge**。安装盘请预留 320 MB。即使改了视频保存位置，断点续传仍需要可写的 D 盘。
 
 ## 安装与首次使用
 
-1. 运行 **EXE 安装向导**，点击「开始安装」。使用完整 ZIP 时，请先全部解压到长期保留的目录，再运行 `1-安装.cmd`。两种方式任选其一。
+1. 运行 **EXE 安装向导**。首次安装可保留默认位置，点「浏览」选择本机空文件夹，或输入新目录的完整路径（如 `E:\Apps\YQVideoDownloader`）。确认后点「开始安装」。使用完整 ZIP 时，请先全部解压到长期保留的目录，再运行 `1-安装.cmd`。
 2. 按向导提示复制扩展路径，打开 `chrome://extensions` 或 `edge://extensions`，开启开发者模式。点击「加载已解压的扩展」，选择安装目录下的 `extension` 文件夹。
 3. 点击浏览器工具栏里的 YQ，确认显示「已连接」。点「使用当前页」或粘贴链接，开始检索，勾选需要的视频后点击「下载选中项」。
 
-每个浏览器个人资料只需添加一次。更新前请暂停或完成下载，关闭弹窗和侧边栏。更新后，在各个人资料的扩展管理页重新加载 YQ。连接异常时先点「重新连接」，仍有问题可用同版本向导「检查并修复」。
+每个浏览器个人资料只需添加一次。**更新和同版修复自动沿用原安装目录**，可点「查看安装位置」核对。开始前请暂停或完成下载，关闭弹窗和侧边栏。完成后，在各个人资料的扩展管理页重新加载 YQ。连接异常时先点「重新连接」，仍有问题可用同版本向导「检查并修复」。
 
-> GitHub 的 **Code → Download ZIP** 是源码快照。安装需要配套的本地组件和下载工具，请使用上面的 EXE 或完整 ZIP。v1.0.0 的 EXE 尚未进行数字签名，可用 [SHA-256 清单](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/download/v1.0.0/SHA256SUMS.txt) 核对文件。
+<img src="docs/installer.png" alt="首次安装时可浏览文件夹、直接输入安装路径或恢复默认位置" width="560">
+
+> GitHub 的 **Code → Download ZIP** 是源码快照。安装需要配套的本地组件和下载工具，请使用上面的 EXE 或完整 ZIP。v1.0.1 的 EXE 尚未进行数字签名，可用 [SHA-256 清单](https://github.com/YeKongYQ0205/YQ-Video-Downloader-Extension/releases/download/v1.0.1/SHA256SUMS.txt) 核对文件。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\YQ-Video-Downloader-Extension-v1.0.0-Win11-x64.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\YQ-Video-Downloader-Extension-v1.0.1-Win11-x64.exe'
 ```
 
 ## 使用场景

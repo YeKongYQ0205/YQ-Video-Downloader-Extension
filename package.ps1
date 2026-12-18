@@ -50,8 +50,8 @@ $checks = foreach ($file in $files) {
 if ($SourceZip) {
     $sourceFiles = $shared + @('.gitattributes','.gitignore','LICENSE','README.md','开发说明.md','功能说明.md','升级说明.txt','build.ps1','package.ps1',
         'brand/512.png','brand/1024.png','brand/yq-icon-crimson.ico',
-        'docs/review.png','docs/space.png',
-        'installer/app.manifest','installer/Install.cs','installer/Wizard.cs','installer/Wizard.xaml',
+        'docs/installer.png','docs/review.png','docs/space.png',
+        'installer/app.manifest','installer/Install.cs','installer/Wizard.cs','installer/FolderPicker.cs','installer/Wizard.xaml',
         'installer/build.ps1','installer/test.ps1','installer/Tests.cs',
         'source/go.mod','source/go.sum','source/VideoBatch.manifest',
         'tests/caption.png','tests/douyin.test.cjs','tests/worker.test.cjs','tests/open-folder.ps1',

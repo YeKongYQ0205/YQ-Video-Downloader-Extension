@@ -21,6 +21,8 @@ namespace YQSetup
         CancellationTokenSource cancel;
         readonly Action<string> clipboard;
         readonly Action<Plan> preflight;
+        readonly Func<Window, string, string> pickFolder;
+        string defaultLocation;
         enum Screen { Home, Working, Guide, Help, Retry, Blocked }
         Screen screen;
         string operation = "安装";
@@ -66,11 +68,16 @@ namespace YQSetup
 
         // 测试时注入独立的注册、复制和预检回调，正式入口始终使用当前用户的真实环境。
         public Wizard(Func<Plan> locate, Action<string> configure, Action<string> copy, Action<Plan> inspect)
+            : this(locate, configure, copy, inspect, FolderPicker.Choose) { }
+
+        public Wizard(Func<Plan> locate, Action<string> configure, Action<string> copy, Action<Plan> inspect,
+                      Func<Window, string, string> browse)
         {
             detect = locate;
             register = configure;
             clipboard = copy;
             preflight = inspect;
+            pickFolder = browse;
             var assembly = typeof(Wizard).Assembly;
             using (var xaml = assembly.GetManifestResourceStream("Wizard.xaml"))
                 View = (Window)XamlReader.Load(xaml);
@@ -96,6 +103,17 @@ namespace YQSetup
             Btn("Primary").Click += async delegate { await Advance(); };
             Btn("CloseButton").Click += delegate { View.Close(); };
             Btn("LocationToggle").Click += delegate { ToggleLocation(!Shown("LocationBox")); };
+            Btn("BrowseLocation").Click += delegate { BrowseLocation(); };
+            Btn("ResetLocation").Click += delegate {
+                if (!CanChoose) return;
+                Part<TextBox>("Location").Text = defaultLocation;
+                CheckLocation();
+            };
+            Part<TextBox>("Location").TextChanged += delegate {
+                if (!CanChoose) return;
+                // 编辑过程中不反复访问磁盘，也不沿用上个目录的检查结果。
+                LocationFeedback(false, "");
+            };
             Btn("GuideOnly").Click += delegate { Guide(true); };
             Btn("Chrome").Click += delegate { edge = false; Guide(adding); };
             Btn("Edge").Click += delegate { edge = true; Guide(adding); };
@@ -131,6 +149,62 @@ namespace YQSetup
         }
 
         bool Shown(string name) { return Part<UIElement>(name).Visibility == Visibility.Visible; }
+
+        bool CanChoose { get { return screen == Screen.Home && plan != null && !plan.Existing; } }
+
+        void LocationFeedback(bool valid, string error)
+        {
+            var box = Part<TextBox>("Location");
+            Btn("ResetLocation").IsEnabled = !String.Equals(box.Text, defaultLocation, StringComparison.OrdinalIgnoreCase);
+            Show("StorageChecks", valid);
+            Text("LocationError", error);
+            Show("LocationError", error.Length != 0);
+            Show("LocationHint", error.Length == 0);
+            System.Windows.Automation.AutomationProperties.SetHelpText(box,
+                error.Length != 0 ? error : Part<TextBlock>("LocationHint").Text);
+        }
+
+        void BrowseLocation()
+        {
+            if (!CanChoose) return;
+            var box = Part<TextBox>("Location");
+            try
+            {
+                string selection = pickFolder(View, Install.PickerStart(box.Text));
+                if (String.IsNullOrEmpty(selection)) return;
+                box.Text = selection;
+                CheckLocation();
+            }
+            catch (Exception)
+            {
+                LocationFeedback(false, "无法打开文件夹选择框。请直接输入安装路径。");
+                box.Focus();
+            }
+        }
+
+        // 失败时留在首装页。只有通过检查的完整路径才会进入安装计划和后续浏览器引导。
+        bool CheckLocation()
+        {
+            var box = Part<TextBox>("Location");
+            try
+            {
+                var selected = Install.SelectLocation(plan, box.Text);
+                preflight(selected);
+                plan = selected;
+                box.Text = plan.Root;
+                LocationFeedback(true, "");
+                return true;
+            }
+            catch (Exception e)
+            {
+                string message = e.Message;
+                if (e is UnauthorizedAccessException) message = "安装目录不可写，请选择有写入权限的文件夹。";
+                else if (e is PathTooLongException) message = "安装路径过长，请选择层级更少的文件夹。";
+                else if (e is ArgumentException || e is NotSupportedException) message = "路径格式有误，请改选本机文件夹。";
+                LocationFeedback(false, message);
+                return false;
+            }
+        }
 
         void ToggleLocation(bool expand)
         {
@@ -214,17 +288,18 @@ namespace YQSetup
             Part<ScrollViewer>("Page").ScrollToTop();
         }
 
-        void Prepare()
+        void Prepare(Plan detected = null)
         {
+            var location = Part<TextBox>("Location");
+            string retryLocation = plan != null && !plan.Existing ? location.Text : null;
             plan = null;
             operation = "安装";
             try
             {
-                plan = detect();
+                plan = detected ?? detect();
                 bool repair = !plan.TestBuild && plan.Previous == new Version(Metadata.Version);
                 bool legacy = plan.TestBuild && plan.Previous <= new Version(1, 4, 2);
                 operation = !plan.Existing ? "安装" : repair ? "修复" : "更新";
-                preflight(plan);
                 if (!plan.Existing)
                 {
                     Page(Screen.Home, "安装 YQ视频下载器", "支持 Chrome 和 Edge，无需手动解压。", "仅为当前用户安装", "开始安装");
@@ -233,6 +308,7 @@ namespace YQSetup
                 }
                 else
                 {
+                    preflight(plan);
                     if (repair)
                         Page(Screen.Home, "已安装 v" + Metadata.Version, "已连接就不用重装。连不上时可修复。", "", "检查并修复");
                     else
@@ -245,8 +321,26 @@ namespace YQSetup
                         : repair ? "修复后，在浏览器中重新加载 YQ。" : "保留设置和下载记录。每次更新后都要重新加载 YQ。");
                 }
                 Part<Border>("AdviceBox").Background = new SolidColorBrush(legacy ? Color.FromRgb(255,244,229) : Color.FromRgb(246,247,249));
-                Part<TextBox>("Location").Text = plan.Root;
-                ToggleLocation(false);
+                location.IsReadOnly = plan.Existing;
+                Show("LocationTitle", !plan.Existing);
+                Show("BrowseLocation", !plan.Existing);
+                Show("ResetLocation", !plan.Existing);
+                Show("LocationToggle", plan.Existing);
+                ToggleLocation(!plan.Existing);
+                if (plan.Existing)
+                {
+                    location.Text = plan.Root;
+                    Show("StorageChecks", true);
+                    Show("LocationHint", false);
+                    Show("LocationError", false);
+                    System.Windows.Automation.AutomationProperties.SetHelpText(location, "更新或修复将使用原安装目录。");
+                }
+                else
+                {
+                    defaultLocation = plan.Root;
+                    location.Text = retryLocation ?? defaultLocation;
+                    CheckLocation();
+                }
             }
             catch (Exception e)
             {
@@ -296,6 +390,15 @@ namespace YQSetup
             if (screen == Screen.Help) { Guide(adding); return; }
             if (screen == Screen.Retry) { Prepare(); return; }
             if (screen != Screen.Home) { View.Close(); return; }
+            if (!plan.Existing)
+            {
+                // 选择位置期间也可能通过 ZIP 完成了安装。此时重新展示原目录操作，不能新建第二份。
+                Plan latest;
+                try { latest = detect(); }
+                catch (Exception e) { Failed(e); return; }
+                if (latest.Existing) { Prepare(latest); return; }
+                if (!CheckLocation()) { Part<TextBox>("Location").Focus(); return; }
+            }
             committing = false;
             cancel = new CancellationTokenSource();
             Page(Screen.Working, "正在" + operation + " YQ", "请保持此窗口打开。", "", operation + "中…");

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "YQ视频下载器",
-  "version": "1.0.0",
-  "version_name": "v1.0.0",
+  "version": "1.0.1",
+  "version_name": "v1.0.1",
   "incognito": "split",
   "description": "支持选中解析、画质选择、批量下载、断点续传、空间检查、重复提醒和自定义命名。各浏览器配置独立管理任务，需配套的 Windows 本地组件。",
   "minimum_chrome_version": "114",

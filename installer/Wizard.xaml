@@ -162,8 +162,11 @@
             </DockPanel>
           </Border>
           <DockPanel Margin="0,15,0,0">
-            <Button x:Name="LocationToggle" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="安装位置  ﹀"/>
-            <WrapPanel VerticalAlignment="Center">
+            <Button x:Name="LocationToggle" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="查看安装位置"/>
+            <Button x:Name="ResetLocation" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="恢复默认"
+                    AutomationProperties.Name="恢复默认安装位置" Visibility="Collapsed"/>
+            <TextBlock x:Name="LocationTitle" Style="{StaticResource Action}" Text="安装位置" Margin="0,0,18,0" Visibility="Collapsed"/>
+            <WrapPanel x:Name="StorageChecks" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
                 <Control Template="{StaticResource CheckIcon}" Focusable="False"/>
                 <TextBlock Text="安装盘空间充足" Style="{StaticResource Note}"/>
@@ -174,12 +177,40 @@
               </StackPanel>
             </WrapPanel>
           </DockPanel>
-          <Border x:Name="LocationBox" Style="{StaticResource Folder}" Visibility="Collapsed" Margin="0,9,0,0">
-            <DockPanel>
-              <Path Style="{StaticResource FolderIcon}"/>
-              <TextBox x:Name="Location" Style="{StaticResource Path}" AutomationProperties.Name="安装位置"/>
-            </DockPanel>
-          </Border>
+          <Grid x:Name="LocationBox" Visibility="Collapsed" Margin="0,6,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border MinHeight="44" Padding="12,8" CornerRadius="7" BorderThickness="1">
+              <Border.Style>
+                <Style TargetType="Border">
+                  <Setter Property="Background" Value="White"/>
+                  <Setter Property="BorderBrush" Value="#B7BBC6"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsReadOnly, ElementName=Location}" Value="True">
+                      <Setter Property="Background" Value="#F4F4F7"/>
+                      <Setter Property="BorderBrush" Value="Transparent"/>
+                    </DataTrigger>
+                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                      <Setter Property="BorderBrush" Value="{StaticResource Crimson}"/>
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <DockPanel>
+                <Path Style="{StaticResource FolderIcon}"/>
+                <TextBox x:Name="Location" Style="{StaticResource Path}" AutomationProperties.Name="安装位置"
+                         MaxLines="3" VerticalScrollBarVisibility="Auto" VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <Button x:Name="BrowseLocation" Grid.Column="1" Content="浏览…" MinWidth="92" Margin="10,0,0,0"
+                    AutomationProperties.Name="浏览安装文件夹" Visibility="Collapsed"/>
+          </Grid>
+          <TextBlock x:Name="LocationHint" Style="{StaticResource Note}" Margin="0,7,0,0" Visibility="Collapsed"
+                     Text="请选择空文件夹，或输入新路径。安装时会自动创建文件夹。"/>
+          <TextBlock x:Name="LocationError" Style="{StaticResource Note}" Margin="0,7,0,0" Visibility="Collapsed"
+                     AutomationProperties.LiveSetting="Assertive" Foreground="#A12340"/>
         </StackPanel>
         <StackPanel x:Name="Working" Margin="0,12,0,22" Visibility="Collapsed">
           <DockPanel>

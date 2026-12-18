@@ -18,8 +18,11 @@ if (!(Test-Path -LiteralPath $compiler -PathType Leaf)) { throw '找不到 .NET 
 $manifest = Get-Content -LiteralPath "$root\extension\manifest.json" -Raw -Encoding utf8 | ConvertFrom-Json
 $version = $manifest.version
 if ($manifest.version_name -cne "v$version") { throw '扩展的显示版本与正式版版本号不一致。' }
+$application = [xml](Get-Content -LiteralPath "$PSScriptRoot\app.manifest" -Raw -Encoding utf8)
+if ($application.assembly.assemblyIdentity.version -cne "$version.0") { throw '安装向导的清单版本与扩展版本不一致。' }
 $trusted = @{
     '1.0.0' = '82d37aa2f1f34f88da36b889eb8aef435f10117bdfd1a7c3bce11b945e21fea9'
+    '1.0.1' = 'b905b86358daa2413d61138f0ec804c5d17a82744ad26328ecd25bbd9f20a293'
 }
 if (!$trusted.ContainsKey($version)) { throw "尚未配置版本 $version 的发行清单摘要。" }
 
@@ -124,7 +127,7 @@ namespace YQSetup {
         '/resource:..\..\extension\icons\128.png,logo.png')
     Push-Location -LiteralPath $work
     try {
-        & $compiler @flags @refs Metadata.cs ..\..\installer\Install.cs ..\..\installer\Wizard.cs
+        & $compiler @flags @refs Metadata.cs ..\..\installer\Install.cs ..\..\installer\Wizard.cs ..\..\installer\FolderPicker.cs
         if ($LASTEXITCODE) { throw '安装向导编译失败。' }
     } finally { Pop-Location }
 } finally { $file.Dispose() }

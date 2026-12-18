@@ -146,17 +146,87 @@ namespace YQSetup
                     throw new IOException("YQ 的浏览器注册项指向未知文件，请检查原安装目录。");
                 bool present = Check(file);
                 string candidate = Path.GetDirectoryName(Path.GetDirectoryName(file));
+                // 自选的安装盘暂时离线时，不能把仍然有效的注册记录当成已卸载。
+                if (!present && !new DriveInfo(Path.GetPathRoot(file)).IsReady)
+                    throw new IOException("原安装盘暂时不可用。请连接磁盘后重新检查。\n" + candidate);
                 // 注册仍在但本机清单丢失时，依据原扩展身份修复，避免新建第二份安装。
                 if (!present && !Check(Path.Combine(candidate, @"extension\manifest.json"))) continue;
                 if (root != null && !Paths.Equals(root, candidate))
                     throw new InstallBlocked("Chrome 和 Edge 使用不同的 YQ 目录。请保留两份目录，先确认原安装位置。");
                 root = candidate;
             }
+            bool registered = root != null;
             root = root ?? fallback;
-            if (!Check(root) || !Directory.EnumerateFileSystemEntries(root).Any()) return new Plan(root, null);
+            if (!Check(root)) return new Plan(root, null);
             string host = Path.Combine(root, @"native\" + Host + ".json");
             if (Check(host)) ValidateHost(host);
+            // 默认位置被无关文件占用时仍要让首次安装者改选目录，不能将该位置当成已有安装。
+            else if (!registered && !Check(Path.Combine(root, @"extension\manifest.json")))
+                return new Plan(root, null);
             return VerifyOwner(root);
+        }
+
+        // 只允许在首装时更换目标。绝不通过自选目录里的文件推断“原地更新”并覆盖它们。
+        internal static Plan SelectLocation(Plan detected, string input)
+        {
+            if (detected.Existing) throw new InstallBlocked("更新和修复必须使用原安装目录。");
+            return new Plan(NormalizeLocation(input), null);
+        }
+
+        static string NormalizeLocation(string input)
+        {
+            string path = (input ?? "").Trim();
+            if (path.Length >= 2 && path[0] == '"' && path[path.Length - 1] == '"')
+                path = path.Substring(1, path.Length - 2);
+            path = path.Replace('/', '\\').TrimEnd('\\');
+            if (!Regex.IsMatch(path, @"^[A-Za-z]:\\.+$"))
+                throw new IOException(@"请输入本机文件夹的完整路径，例如 E:\YQVideoDownloader。");
+            foreach (string part in path.Substring(3).Split('\\'))
+            {
+                if (part.Length == 0 || part.EndsWith(".") || part.EndsWith(" ") ||
+                    part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    Regex.IsMatch(part, @"^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]|CONIN\$|CONOUT\$) *(?:\.|$)",
+                        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                    throw new IOException("安装路径中有无效的文件夹名称。请更改路径或点击「浏览」选择文件夹。");
+            }
+            return path;
+        }
+
+        internal static string PickerStart(string input)
+        {
+            try
+            {
+                string path = NormalizeLocation(input);
+                Check(path);
+                while (path != null && !Directory.Exists(path)) path = Path.GetDirectoryName(path);
+                return path;
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+            catch (ArgumentException) { return null; }
+            catch (NotSupportedException) { return null; }
+        }
+
+        static void CheckNewFolder(string root)
+        {
+            if (Path.GetDirectoryName(root) == null) throw new IOException("请在磁盘内选择一个空文件夹。");
+            // 为暂存文件也留出路径长度。过长的路径须在创建任何目录之前提示。
+            Path.GetFullPath(Path.Combine(root, @".yq-0000000000000000\new\extension\icons\yq-crimson-a1-small.svg"));
+            if (Check(root))
+            {
+                if (!Directory.Exists(root)) throw new IOException("这里已有同名文件，请换一个安装目录。");
+                if (Directory.EnumerateFileSystemEntries(root).Any())
+                    throw new IOException("此文件夹已有内容。请选择空文件夹，或输入新的子目录。");
+                ProbeWrite(root);
+            }
+            else
+            {
+                for (string parent = Path.GetDirectoryName(root); parent != null; parent = Path.GetDirectoryName(parent))
+                {
+                    if (File.Exists(parent)) throw new IOException("上级路径中包含文件，请改选文件夹。");
+                    if (Directory.Exists(parent)) break;
+                }
+            }
         }
 
         static string Hex(byte[] data)
@@ -278,8 +348,24 @@ namespace YQSetup
             using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose)) { }
         }
 
+        // 仅对共享冲突和文件锁重试，整个回滚共用等待上限。持续占用时保留备份。
+        static void Restore(Action undo, Stopwatch elapsed)
+        {
+            for (;;)
+            {
+                try { undo(); return; }
+                catch (IOException e)
+                {
+                    int code = e.HResult & 0xffff;
+                    if ((code != 32 && code != 33) || elapsed.ElapsedMilliseconds >= 1500) throw;
+                    Thread.Sleep(75);
+                }
+            }
+        }
+
         public static void Preflight(Plan plan)
         {
+            if (!plan.Existing) CheckNewFolder(plan.Root);
             if (!Directory.Exists(@"D:\")) throw new IOException("没有找到 D 盘。请连接可写的 D 盘，YQ 需要用它保存续传文件。");
             long free;
             try { free = new DriveInfo(Path.GetPathRoot(plan.Root)).AvailableFreeSpace; }
@@ -313,10 +399,9 @@ namespace YQSetup
                 if (found.Previous != plan.Previous || found.TestBuild != plan.TestBuild)
                     throw new IOException("原版本已变化，请重新打开安装向导。");
             }
-            if (Check(root) && !plan.Existing && Directory.EnumerateFileSystemEntries(root).Any())
-                throw new IOException("安装位置已有文件。请重新打开安装向导核对目录。");
-
             Directory.CreateDirectory(root);
+            if (!Check(root) || (!plan.Existing && Directory.EnumerateFileSystemEntries(root).Any()))
+                throw new IOException("安装位置已变化，请重新检查或改选空文件夹。");
             string stage = Path.Combine(root, ".yq-" + Guid.NewGuid().ToString("N").Substring(0, 16));
             if (Check(stage)) throw new IOException("无法创建本次安装的临时目录，请重试。");
             Directory.CreateDirectory(stage);
@@ -365,9 +450,10 @@ namespace YQSetup
             }
             catch (Exception failure)
             {
+                var elapsed = Stopwatch.StartNew();
                 while (restore.Count > 0)
                 {
-                    try { restore.Pop()(); }
+                    try { Restore(restore.Pop(), elapsed); }
                     catch { keep = true; }
                 }
                 if (keep) throw new InstallBlocked("部分文件未能还原，请保留以下目录以便恢复。\n" + stage + "\n" + failure.Message, failure);
