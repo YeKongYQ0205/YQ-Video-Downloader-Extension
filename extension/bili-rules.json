@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://www.bilibili.com/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "|https://api.bilibili.com/pgc/player/web/v2/playurl?",
+      "initiatorDomains": [
+        "lbejlpnolbjlimbdplmfjokcigkgepkd"
+      ],
+      "requestMethods": [
+        "get"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://www.bilibili.com/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "|https://api.bilibili.com/x/player/wbi/playurl?",
+      "initiatorDomains": [
+        "lbejlpnolbjlimbdplmfjokcigkgepkd"
+      ],
+      "requestMethods": [
+        "get"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  }
+]

@@ -1,0 +1,406 @@
+/* 默认深色主题。颜色按文字、背景、状态和操作区分，浅色主题只覆盖需要变化的变量。 */
+:root {
+  color-scheme: dark;
+  --bg:#111218; --surface:#202020; --tool:#1c1c1e; --raised:#484849; --hover:#303036;
+  --ink:#eeeef2; --body:#c9c9cc; --muted:#b7b7ba; --secondary:#8f96a6; --glyph:#c1c1cc;
+  --edge:rgba(255,255,255,.08); --border:rgba(255,255,255,.18); --checked:#fff;
+  --accent:#ff5a75; --action:#d13b54; --action-hover:#c42e4a; --track:rgba(233,80,104,.22);
+  --fill-start:rgba(255,90,117,.55); --fill-end:rgba(255,90,117,.85);
+  --good:#2fbf6e; --mint:#19342b; --good-text:#86e3bd;
+  --bad:#ff919d; --warn:#45252c; --ring:#ff93a7;
+  font: 14px/1.4 "SF Pro Rounded",ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,
+        "Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:#f2f2f4; --surface:#fff; --tool:#fbfbfb; --raised:#ebebed; --hover:#e4e4ea;
+  --ink:#3a3b4a; --body:#61626e; --muted:#757680; --secondary:#727380; --glyph:#646570;
+  --edge:rgba(0,0,0,.06); --border:rgba(84,84,86,.34); --checked:#3a3b4a;
+  --accent:#e95068; --track:rgba(233,80,104,.1);
+  --fill-start:rgba(255,48,80,.5); --fill-end:rgba(255,48,80,.8);
+  --good:#27ae60; --mint:#def4e9; --good-text:#126747;
+  --bad:#a82135; --warn:#ffe0e6; --ring:#c02447;
+}
+
+*{box-sizing:border-box}
+/* 状态切换优先于各组件的布局声明，防止带有 grid 或 flex 样式的隐藏区仍然占位。 */
+[hidden],.symbols{display:none!important}
+/* 浏览器为扩展页面的 body 提供缩小的默认字号，这里显式继承根元素，让标签和表单值保持一致。 */
+body{font:inherit;margin:0;width:480px;height:600px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink)}
+svg{display:block;flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p,fieldset,legend{margin:0;padding:0;border:0;min-width:0}
+h2,legend{font-size:14px;font-weight:600;color:var(--ink);line-height:20px}
+button,input,textarea{color:inherit;font:inherit}
+button,input[type="radio"],input[type="checkbox"]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0;border:0;background:transparent;white-space:nowrap;transition:background-color .15s,color .15s}
+button:disabled,textarea:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.line,.buttons,.toolbar,#controls,.brand,.option,.location,#folderActions,.itemActions,footer,.signature,.summary,.resolution,#selection{display:flex;align-items:center}
+.line,.buttons,.location,#folderActions,.itemActions{gap:8px}
+.line{justify-content:space-between}
+.link{color:var(--accent);font-size:14px;font-weight:600}
+.link:hover:not(:disabled){text-decoration:underline}
+.primary,.danger{background:var(--action);color:#fff;height:24px;padding:0 10px 0 6px;font-size:14px;font-weight:500;line-height:1;border-radius:30px}
+.primary:hover:not(:disabled),.danger:hover:not(:disabled){background:var(--action-hover)}
+.primary>svg{background:white;color:var(--accent);border-radius:50%;padding:1px;stroke-width:3}
+.buttons{justify-content:flex-end}
+.buttons button,.full,#reconnect{height:28px;border-radius:20px;background:var(--raised);padding:0 14px}
+.buttons .danger,.full,#reconnect{background:var(--accent)}
+.buttons button:not(.danger):hover{background:var(--hover)}
+.panel{background:var(--surface);border-radius:12px;padding:14px}
+.panel p,#instructions{margin:8px 0 16px;color:var(--body);overflow-wrap:anywhere}
+#setup,#receipt{margin-block:auto;text-align:center;padding:24px 28px}
+.full{align-self:center}
+
+/* 顶部工具栏和底部批量操作区不参与压缩，长列表在中间的 main 内独立滚动。 */
+header,footer{flex:none}
+#homeHeader{padding:0 16px;border-bottom:1px solid var(--edge)}
+.brand{height:52px;gap:7px;padding-left:2px}
+.mark{display:block;flex:none;width:16px;height:16px}
+h1{font-size:15px;line-height:21px;font-weight:700}
+#connection{margin-left:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-width:68px;height:24px;padding:0 9px;font-size:12px;color:var(--body);border:1px solid var(--border);border-radius:12px}
+#connection:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#connection.ok:before{background:var(--good)}
+#connection.off:before{background:var(--bad)}
+.toolbar,#controls{gap:10px}
+.toolbar{padding:1px 0 15px}
+.icon,.toolbar button{border-radius:7px;color:var(--glyph)}
+#settings{background:var(--tool);margin-left:auto}
+#edit{margin-left:-9px;width:26px;height:28px}
+#edit svg{width:18px;height:18px;stroke-width:2.6}
+#resultCount,#selectedCount{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#resultCount{margin-left:auto}
+.toolbar button{position:relative;width:42px;height:26px;background:var(--tool);flex:none}
+.toolbar button:disabled{opacity:.65}
+.icon:hover:not(:disabled),.toolbar button:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.toolbar button:after{content:"";position:absolute;inset:-4px}
+.toolbar>button:last-child:after{right:0}
+.toolbar svg{stroke-width:2.2}
+
+#cancel:hover:not(:disabled){color:var(--accent)}
+#batchSummary{font-size:13px;font-weight:400;margin:-3px 0 11px;line-height:18px;color:var(--body);font-variant-numeric:tabular-nums;text-wrap:pretty}
+#recovery{display:flex;align-items:center;gap:8px;margin:-2px 0 12px}
+#recovery button{border:1px solid var(--border);border-radius:16px;min-height:30px;padding:0 13px;font-size:13px;font-weight:500}
+#retryFailed{background:var(--warn);color:var(--bad)}
+#recovery button:hover{border-color:currentColor}
+main{flex:1;display:flex;flex-direction:column;min-height:0;padding:16px;gap:10px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--raised) transparent}
+main>*{flex:none;min-width:0}
+main::-webkit-scrollbar{width:6px}
+main::-webkit-scrollbar-thumb{background:var(--raised);border-radius:4px}
+main::-webkit-scrollbar-track{background:transparent}
+
+/* 编辑链接时按输入区高度收紧弹窗，保留可读的字号和留白。 */
+body.compact{width:420px;height:auto;min-height:252px;max-height:600px}
+.compact main,.browsing main{flex:1 1 auto}
+.compact main{padding:12px 16px 16px}
+#compose{padding:13px 14px 14px}
+#compose label{font-size:15px;font-weight:500;line-height:22px;margin-right:auto}
+#addTab{font-weight:500}
+#clear{height:22px;width:26px;color:var(--muted)}
+#clear:hover{color:var(--accent)}
+textarea{display:block;width:100%;height:86px;margin:10px 0 12px;padding:9px 11px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);resize:none;font-size:14px;line-height:22px;overflow-wrap:anywhere;scrollbar-width:thin}
+textarea:focus{outline:0;border-color:var(--accent)}
+textarea::placeholder{color:var(--secondary)}
+#hint{color:var(--muted);font-size:13px;line-height:18px;overflow-wrap:anywhere}
+#hint.invalid{color:var(--bad)}
+#start,#download{height:30px;padding:0 13px 0 8px;gap:5px;font-weight:600}
+#start svg{stroke-width:2.5}
+#again{margin-bottom:12px}
+
+/* 结果页按卡片数增高，达到上限后在列表内部滚动。画质菜单可用自定义变量临时预留空间。 */
+body.browsing{height:auto;min-height:var(--menu-space,0);max-height:600px}
+.browsing h1{margin-right:auto}
+.browsing #logo{display:none}
+#searching,#empty{text-align:center;padding:32px 24px}
+#searching svg,#empty svg{width:30px;height:30px;color:var(--accent);margin:0 auto 12px}
+#searchProgress{max-width:224px;margin:16px auto 4px}
+#empty p{color:var(--body);margin:8px auto 14px}
+#searchWarning{margin-bottom:10px}
+#biliHelp,#douyinHelp,#biliSummary{color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#biliHelp,#douyinHelp{margin:2px 0 8px 26px}
+#biliSummary{margin-bottom:10px}
+#biliSummary.limited,.resolution[data-state="preview"]{color:var(--bad)}
+.choice:has(.pick:disabled){cursor:default}
+.choice .pick:disabled{opacity:.5;cursor:default}
+#videos{display:grid;gap:10px}
+/* 两行内容高 44 + 24 + 6。屏幕外行先保留相同高度，勾选、跳转和滚动位置保持稳定。 */
+#videos > .choice{content-visibility:auto;contain-intrinsic-block-size:auto 74px}
+/* 勾选框、封面占固定列，标题和画质区使用剩余宽度，避免长标题挤出按钮。 */
+.item.choice{grid-template-columns:18px 106px minmax(0,1fr);grid-template-rows:44px 24px;gap:6px 10px;align-items:start;cursor:pointer;transition:background-color .15s,box-shadow .15s}
+.choice:hover{background:var(--hover)}
+.choice:has(:checked){box-shadow:inset 0 0 0 1.5px var(--accent)}
+.choice .pick{grid-row:span 2;align-self:center;justify-self:center}
+.choice .cover{align-self:stretch}
+.choice .cover img[hidden][src]{display:block!important;visibility:hidden}
+.summary{min-width:0;gap:8px;font-size:13px;line-height:20px;color:var(--muted)}
+.info{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.resolution{margin-left:auto;gap:4px;white-space:nowrap}
+.resolution[data-state="resolving"]{color:var(--accent)}
+.resolution[data-state="resolved"]{color:var(--good-text)}
+.resolution[data-state="error"]{color:var(--bad)}
+#selection{gap:10px;flex:1;min-width:0}
+#selection .option{font-size:14px;line-height:28px;gap:7px}
+#resolve{margin-left:auto;gap:6px;background:var(--raised);color:var(--ink);height:30px;padding:0 12px;border-radius:16px;font-size:14px;font-weight:500}
+#resolve:hover:not(:disabled){background:var(--hover)}
+#resolve svg{stroke-width:2.3}
+.browsing footer{height:54px;border-top:1px solid var(--edge)}
+.browsing #note{order:-1}
+#all:indeterminate{background:var(--accent);border-color:var(--accent)}
+#all:indeterminate:after{content:"";width:8px;height:2px;border-radius:1px;background:white}
+.choice .pick:checked,#selection input:checked{background:var(--accent)}
+.choice .pick:checked:after,#selection input:checked:after{border-color:#fff}
+
+/* 下载卡片与检索结果共用封面、序号和标题，另加进度、速率与单项操作区。 */
+#live,#items{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#videoTitle,#index,.metrics{font-size:14px;color:var(--body);overflow-wrap:anywhere}
+#percent{color:var(--accent);font-weight:500}
+.item{display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-rows:54px 24px;column-gap:10px;row-gap:6px;padding:10px;border-radius:12px;background:var(--surface)}
+.cover{position:relative;grid-row:span 2;display:grid;place-items:center;overflow:hidden;background:var(--bg);border-radius:8px;color:var(--secondary)}
+.cover svg{width:32px;height:32px;stroke-width:1.3}
+.cover img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.cover:has(img[src]:not([hidden]))>svg{visibility:hidden}
+.itemNo,.duration{position:absolute;background:#0009;color:white;font-size:12px;font-weight:400;line-height:14px;font-variant-numeric:tabular-nums}
+.itemNo{left:0;top:0;min-width:22px;height:22px;padding:0 4px;display:grid;place-items:center;border-radius:8px 0}
+.duration{bottom:0;right:0;padding:3px 6px;border-radius:8px 0 0}
+.itemHeading{display:flex;gap:4px;align-items:flex-start;min-width:0}
+.itemTitle{flex:1;min-width:0;font-size:16px;line-height:22px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:pretty}
+.details{color:var(--glyph);align-self:flex-start;position:relative}
+.details:after{content:"";position:absolute;inset:-5px}
+.details:hover,.details[aria-expanded="true"]{color:var(--accent)}
+.itemDetails{grid-column:1/-1;padding-top:8px;margin-top:2px;border-top:1px solid var(--edge);color:var(--body);font-size:13px;overflow-wrap:anywhere}
+.itemIssue{grid-column:1/-1;color:var(--bad);font-size:13px;line-height:19px;overflow-wrap:anywhere;padding:2px}
+.item[data-status="failed"] .track{color:var(--bad);background:var(--warn)}
+.item[data-status="paused"] .stat{color:var(--ink);font-weight:600}
+.format{display:inline-block;vertical-align:2px;height:18px;line-height:18px;font-size:12px;font-weight:500;color:#007aff;background:#007aff33;padding:0 4px;border-radius:6px;margin-right:6px}
+.format[data-type="MP4"]{color:#53d49c;background:#00bc7433}
+.format[data-type="WEBM"]{color:#d988ff;background:#cb3dff33}
+.format[data-type="FLV"]{color:#ff7cc5;background:#ff36a433}
+.format[data-type="MPD"]{color:#ffc06a;background:#ff900033}
+.format:empty,.duration:empty{display:none}
+[data-theme="light"] .format{color:#0066cc;background:#007aff1a}
+[data-theme="light"] .format[data-type="MP4"]{color:#08764e;background:#00bc741a}
+[data-theme="light"] .format[data-type="WEBM"]{color:#963acf;background:#cb3dff1a}
+[data-theme="light"] .format[data-type="FLV"]{color:#ba287a;background:#ff36a41a}
+[data-theme="light"] .format[data-type="MPD"]{color:#a35c00;background:#ff90001a}
+.track{position:relative;flex:1;min-width:0;height:24px;display:flex;justify-content:space-between;align-items:center;overflow:hidden;border-radius:12px;color:var(--accent);background:var(--track);padding:0 10px;font-size:12px;font-weight:500;line-height:16px;font-variant-numeric:tabular-nums}
+.fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--fill-start),var(--fill-end));transition:width .25s}
+.stat,.rate{position:relative;white-space:nowrap}
+.rate{overflow:hidden;text-overflow:ellipsis}
+.started .stat,.nearlyDone .rate{color:#fff}
+
+/* 已知大小时按实际数值绘制。大小未定时使用循环状态，并尊重系统的减少动态效果偏好。 */
+progress{display:block;width:100%;height:5px;border:none;appearance:none;border-radius:8px;overflow:hidden;background:var(--edge)}
+progress::-webkit-progress-bar{background:var(--edge)}
+progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+progress:indeterminate{background:linear-gradient(90deg,var(--edge),var(--accent),var(--edge));background-size:200% 100%;animation:run 1.8s linear infinite}
+progress:indeterminate::-webkit-progress-bar{background:none}
+@keyframes run{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*,progress:indeterminate{animation:none!important;transition:none!important}}
+.warning,#note{font-size:13px;padding:10px 12px;border-radius:9px;background:var(--warn);color:var(--bad);overflow-wrap:anywhere}
+#note.ok{background:var(--mint);color:var(--good-text)}
+#receipt h2{font-size:20px;margin:12px 0 4px}
+#receipt p{color:var(--muted)}
+.success{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;margin:auto;background:var(--mint);color:var(--good-text)}
+.success svg{width:28px;height:28px;stroke-width:2.5}
+
+/* 保存位置与底栏。长路径在可用宽度内收缩，操作按钮保留点击区域。 */
+footer{height:40px;gap:12px;background:var(--surface);padding:0 16px}
+#queuePages{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;font-size:13px;white-space:nowrap;color:var(--body);font-variant-numeric:tabular-nums}
+footer:has(#queuePages:not([hidden])){height:48px;border-top:1px solid var(--edge)}
+#queuePages button{width:32px;height:32px;border-radius:8px;color:var(--ink)}
+#queuePages button:hover:not(:disabled){background:var(--hover)}
+#queuePages button:disabled{opacity:.4}
+#nextPage svg{transform:rotate(180deg)}
+#queuePage{cursor:pointer;font:inherit;color:var(--ink);border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:0 5px;height:30px}
+#queuePage:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.signature{margin-left:auto;gap:4px;font-size:12px;color:var(--secondary);font-weight:500;letter-spacing:.05em;white-space:nowrap}
+.location{min-width:0}
+#directory{min-width:0;gap:5px;color:var(--body);font-weight:400;font-size:14px}
+#path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#directory:hover,#back:hover,label.option:hover{color:var(--ink)}
+#defaultFolder{font-weight:400;color:var(--muted)}
+/* 设置页的主题、并发数与权限开关沿用同一套间距和选中样式。 */
+#settingsHeader{height:72px;padding:0 18px;display:flex;align-items:center}
+#back{color:var(--muted);font-size:18px;font-weight:500;line-height:24px;gap:5px}
+#back svg{stroke-width:3}
+.settings main{font-size:14px;padding:4px 30px 10px;gap:20px;color:var(--body)}
+.settings legend,.settings h2{margin-bottom:10px}
+#preferences fieldset{margin-top:26px}
+.option{gap:6px;line-height:18px;min-height:18px;width:fit-content;position:relative}
+.option+.option{margin-top:10px}
+label.option{cursor:pointer}
+label.option:after{content:"";position:absolute;inset:-4px 0 -4px 16px;pointer-events:none}
+input:is([type=checkbox],[type=radio]){appearance:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--body);margin:0}
+input:checked{background:var(--checked);border:none}
+input:checked:after{content:"";width:7px;height:4px;margin-top:-2px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg)}
+input[type=number]{appearance:textfield;background:var(--surface);border:1px solid var(--border);width:34px;height:18px;line-height:16px;color:var(--ink);border-radius:6px;text-align:center;padding:0;margin-left:2px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+.settings #directory svg{display:none}
+.settings #path{text-decoration:underline}
+.settings .location{padding:2px 0}
+#version div{font-size:14px;line-height:18px;display:flex;align-items:center;gap:8px}
+#release{font-weight:600;color:var(--ink)}
+#nextBatch{font-size:13px;margin-bottom:12px}
+
+/* 浮动提示和菜单脱离列表布局，最终位置由 controls.js 依据触发按钮和窗口可用空间计算。 */
+.toolbar button[aria-disabled="true"]{color:var(--secondary);cursor:default}
+.toolbar button:active:not(:disabled){background:var(--raised)}
+#toolTip,#qualityMenu,#itemMenu{
+  position:fixed;z-index:10;max-width:calc(100% - 16px);border-radius:11px;
+  background:var(--surface);color:var(--ink);box-shadow:0 6px 20px #0005;
+}
+#toolTip{background:#16171e;color:#f5f5f7;font-size:12px;font-weight:500;line-height:17px;padding:6px 10px;white-space:nowrap;pointer-events:none;border-radius:9px}
+[data-theme="light"] #toolTip{background:#303039}
+#qualityMenu,#itemMenu{min-width:135px;padding:7px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--raised) transparent;overscroll-behavior:contain}
+#qualityMenu{width:max-content;min-width:min(256px,calc(100% - 16px));font-variant-numeric:tabular-nums}
+#qualityMenu button,#itemMenu button{display:flex;width:100%;justify-content:flex-start;text-align:left;font-size:12px;font-weight:500;line-height:17px;color:var(--ink);border-radius:5px;padding:5px 8px;min-height:25px}
+#qualityMenu button{white-space:normal;gap:9px;justify-content:space-between}
+#qualityMenu button:after{content:"";display:block;flex:none;width:9px;height:5px;border-bottom:1.7px solid transparent;border-left:1.7px solid transparent;transform:translateY(-1px) rotate(-45deg)}
+#qualityMenu button[aria-selected="true"]{background:var(--hover)}
+#qualityMenu button[aria-selected="true"]:after{border-color:currentColor}
+#qualityMenu button:hover,#itemMenu button:hover{background:var(--bg)}
+#itemMenu button{min-height:32px;gap:8px;font-size:13px}
+#itemMenu svg{width:14px;height:14px}
+#itemMenu #deleteItem{color:var(--bad)}
+#removeDialog{background:var(--surface);color:var(--ink);width:340px;max-width:calc(100% - 24px);border:1px solid var(--edge);border-radius:14px;padding:18px;box-shadow:0 12px 30px #0006}
+body:not(.side) #removeDialog{margin:0;inset:min(300px,50vh) auto auto min(240px,50vw);transform:translate(-50%,-50%)}
+#removeDialog::backdrop{background:#0008}
+#removeDialog h2{font-size:16px}
+#removeName{margin:12px 0 7px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#removeWarning{color:var(--body);font-size:13px;line-height:20px;margin-bottom:16px}
+.qualityButton{flex:none;border-radius:18px;background:var(--raised);color:var(--ink);gap:10px;padding:0 9px;line-height:24px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.qualityButton:not(:disabled):is(:hover,[aria-expanded="true"]){background:color-mix(in srgb,var(--raised),var(--ink) 10%)}
+.qualityButton:disabled{opacity:1;cursor:default}
+.qualityButton svg{width:12px;height:12px;stroke-width:1.7}
+#finishedList{padding:9px 12px;border-radius:10px;background:var(--surface);color:var(--body)}
+#finishedCount{color:var(--good-text);font-size:13px;cursor:pointer;line-height:22px}
+#finishedRows{margin-top:6px}
+#finishedRows div{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:26px;border-top:1px solid var(--edge)}
+
+/* 侧边栏外框与标题由浏览器提供，内嵌页占满可用尺寸，避免两个滚动条同时出现。 */
+html.panelFrame,html.panelFrame body,html.panelFrame iframe{display:block;width:100%;height:100%;border:0;overflow:hidden}
+body.side{width:100%;height:100vh;max-height:none;min-height:0}
+.side #homeHeader{display:flex;flex-direction:column;padding:0 12px}
+.side .toolbar{order:-1;padding:12px 0}
+.side:not(.browsing) .brand{display:none}
+.side.browsing .brand{height:35px;padding:0 0 8px}
+.side.browsing h1{font-size:14px;font-weight:600}
+.side main{padding:12px;gap:10px;flex:1 1 auto}
+.side footer{padding:0 12px}
+#panelWelcome{display:flex;justify-content:center;margin-top:auto;padding:0 0 12px}
+#panelWelcome .mark{width:68px;height:68px}
+.side #compose{margin-bottom:auto}
+.side #empty,.side #searching{margin-block:auto}
+.side #results:not(:has(.choice)){display:flex;flex-direction:column;flex:1 0 auto;justify-content:center}
+.side.settings main{padding:5px 22px 22px;gap:23px}
+.side #settingsHeader{height:58px;padding-left:13px}
+.side .item{grid-template-columns:clamp(82px,28vw,128px) minmax(0,1fr);column-gap:8px}
+.side .item.choice{grid-template-columns:18px clamp(76px,23vw,106px) minmax(0,1fr);gap:6px 8px}
+.side .itemTitle{font-size:15px;line-height:21px}
+.side #selection{gap:8px}
+.side #selectedCount{font-size:12px}
+.side #selectedCount.wide{font-size:11px;white-space:nowrap}
+.side .itemActions{gap:6px}
+.side .track{padding-inline:7px}
+.side .rate{max-width:60%}
+.side .itemToggle{padding:0 8px 0 5px}
+.side #compose textarea{height:110px}
+/* 高度有限时先隐藏装饰区，优先保留链接输入和操作按钮。 */
+@media (max-height:470px){
+  .side #panelWelcome{display:none}
+  .side #compose{margin-block:auto}
+  .side #compose textarea{height:76px}
+}
+/* 以下断点逐步压缩侧栏的间距、封面和按钮，让常用的选择、解析与下载入口保持可见。 */
+@media (max-width:430px){
+  .side .resolved .resolution{display:none}
+  .side .resolved .info{margin-left:auto}
+  .side .item{padding:9px}
+  .side #resolve,.side #download{font-size:13px;padding:0 10px;gap:4px}
+  .side #selection .option{font-size:13px;gap:5px}
+  .side #selectedCount{white-space:nowrap}
+  .side #selection:has(#selectedCount.wide) #resolve svg{display:none}
+  .side .summary{gap:5px;font-size:12px}
+}
+@media (max-width:375px){
+  .side #resolve,.side #download{padding:0 9px}
+  .side #resolve svg{display:none}
+  .side .toolbar button{width:clamp(32px,11.4vw,42px)}
+  .side #selection{gap:6px}
+  .side #selection:has(#selectedCount.wide) #download svg{display:none}
+  .side #compose{padding:12px}
+  .side .qualityButton{padding:0 7px;gap:6px}
+}
+@media (max-width:339px){
+  .side #queuePages{gap:4px}
+  .side #homeHeader,.side footer{padding-inline:9px}
+  .side .toolbar,.side #controls{gap:8px}
+  .side main{padding:9px}
+  .side .item.choice{grid-template-columns:16px 68px minmax(0,1fr);gap:6px}
+  .side .choice .summary{grid-column:2/4}
+  .side .choice .cover{grid-row:span 1;height:44px}
+  .side .resolved .resolution{display:flex}
+  .side .resolved .info{margin-left:0}
+  .side .choice .duration{padding:1px 3px;font-size:11px}
+  .side .choice .itemNo{height:17px;min-width:18px;padding:0 3px;font-size:11px}
+  .side .itemTitle{font-size:14px}
+  .side #selection{gap:5px}
+  .side #download svg{display:none}
+  .side #resolve,.side #download{padding:0 8px}
+  .side .itemActions{grid-column:1/3}
+  .side #items .cover{grid-row:span 1;height:54px}
+  .side.settings main{padding-inline:16px}
+  .side #compose label,.side #addTab{font-size:13px}
+  .side #clear{width:18px}
+  .side .line{gap:6px}
+}
+/* 极窄侧栏将批量操作分行排列，避免按钮被横向裁切。 */
+@media (max-width:299px){
+  .side #queuePages label{display:none}
+  .side #selection{display:grid;grid-template-columns:auto 1fr;gap:4px 8px}
+  .side #download,.side #resolve{margin:0}
+  .side.browsing footer{height:76px}
+  .side .toolbar button{width:30px}
+  .side .options{flex-wrap:wrap}
+}
+
+/* 预检占独立一行，勾选和主要操作保持原有的排列。窄侧栏允许摘要换行。 */
+.browsing footer:has(#reviewLine:not([hidden])){height:auto;display:block;padding-block:4px 10px}
+#reviewLine{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:4px}
+#planSummary,#resolveAll{font-size:12px;min-height:26px}
+#planSummary{min-width:0;gap:6px;color:var(--body);text-align:left;white-space:normal;font-variant-numeric:tabular-nums;line-height:18px}
+#planSummary svg{width:14px;height:14px}
+#planSummary:not(:disabled):hover{color:var(--ink)}
+#planSummary.warning{color:var(--bad);background:none;margin:0;padding:0}
+#resolveAll{flex:none;font-weight:500}
+#namingOptions .line{margin-bottom:7px}
+#nameDefault{font-size:13px;font-weight:500}
+#naming{width:100%;min-width:0;height:34px;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:0 9px;border-radius:8px;font-size:13px}
+#naming[aria-invalid="true"]{border-color:var(--bad)}
+#nameTokens{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#nameTokens button{font-size:13px;border-radius:7px;min-height:26px;padding:0 10px;background:var(--surface);border:1px solid var(--border)}
+#nameTokens button:hover{background:var(--hover);color:var(--ink)}
+#namingHelp,#namePreview{font-size:13px;line-height:20px;overflow-wrap:anywhere}
+#namingHelp{color:var(--muted);margin-top:3px}
+#namePreview{color:var(--ink)}
+#naming[aria-invalid="true"]~#namePreview,#spaceWarning{color:var(--bad)}
+body.browsing:not(.side):has(.reviewDialog[open]){min-height:450px}
+.reviewDialog{color:var(--ink);background:var(--surface);width:374px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);padding:18px;border:1px solid var(--edge);border-radius:14px;box-shadow:0 12px 30px #0006;overflow:auto;scrollbar-width:thin}
+.reviewDialog::backdrop{background:#0008}
+.reviewDialog h2{font-size:16px}
+.reviewDialog p,.reviewDialog dd{color:var(--body);font-size:13px;line-height:1.55;overflow-wrap:anywhere;margin:6px 0 0}
+.reviewDialog .sub{color:var(--muted)}
+.reviewDialog dl{margin:12px 0}
+.reviewDialog dt{margin-top:9px;border-top:1px solid var(--edge);padding-top:9px;font-size:13px;font-weight:600}
+.reviewDialog dd{margin:2px 0}
+.reviewDialog .buttons{margin-top:16px;flex-wrap:wrap}
+.reviewDialog .buttons button{height:32px}
+.reviewDialog .buttons .primary{background:var(--action)}
+.reviewDialog .buttons .primary:hover{background:var(--action-hover)}
+#repeatList{list-style:none;padding:0;overflow:auto;scrollbar-width:thin;max-height:min(180px,30vh);margin:14px 0 10px}
+#repeatList li{border-block-start:1px solid var(--edge);padding:7px 0;overflow-wrap:anywhere}
+@media (max-width:375px){
+  .reviewDialog{padding:14px}
+  .reviewDialog .buttons button{padding:0 11px;font-size:13px}
+  #nameTokens button{flex:1 0 26%}
+}

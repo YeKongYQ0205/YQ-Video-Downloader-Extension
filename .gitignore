@@ -1,0 +1,25 @@
+.build/
+source/*.syso
+
+# 本地编译、安装和测试产生的文件
+/native/
+*.exe
+*.zip
+*.part
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+/extension/_metadata/
+io.yq.video_batch.json
+
+# 本地配置和签名文件
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+*.key
+cookies.txt
+Thumbs.db
+.DS_Store

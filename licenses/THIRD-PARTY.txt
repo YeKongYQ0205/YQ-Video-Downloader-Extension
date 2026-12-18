@@ -1,0 +1,37 @@
+YQ视频下载器 1.0.0 — component notices
+
+The extension is in extension/ and its native bridge is native/VideoBatch.exe. The standalone executables
+below are separate programs invoked with command-line arguments and standard streams.
+
+yt-dlp.exe — official Windows x64 binary, unmodified, 2026.12.12.
+https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
+https://github.com/yt-dlp/yt-dlp/blob/2026.12.12/README.md#licensing
+Main project: Unlicense. Bundled executable includes other components under their own licenses;
+the PyInstaller distribution is subject to GPLv3+. See yt-dlp-LICENSE.txt and GPL-3.0.txt.
+SHA-256 4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6
+
+FFmpeg & FFprobe — n8.1.4-41-gffe6cbcbb3-20261216, unmodified Windows x64 LGPL build.
+Copyright (c) the FFmpeg developers. https://ffmpeg.org/
+Binary upstream: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases
+Archive: ffmpeg-n8.1-latest-win64-lgpl-8.1.zip, asset 891104819.
+Archive SHA-256 6f763ca5672d0f90b13d3457894a0d4fceb988e384b45aceafb9c3d019257328
+Both executables also match the versioned build at
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-16-13-58
+Versioned archive: ffmpeg-n8.1.4-41-gffe6cbcbb3-win64-lgpl-8.1.zip
+Versioned archive SHA-256 7b456e8a1e1ca626c3fd9ffdd29f0088de82a9292eb8530fa4c626703a8991e0
+ffmpeg.exe SHA-256 547e92f1fd99e46b83e7580c7d7566f5a87e17801e243aad8bc5814eea2559bc
+ffprobe.exe SHA-256 d99b13cf2458ad67e646f5e0f2cfa6a6a725a938fab013ce59ba4de7109cda76
+Source: https://github.com/FFmpeg/FFmpeg/tree/ffe6cbcbb3
+Build scripts, configuration and dependency sources: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+Run native\ffmpeg.exe -buildconf for the exact configuration. See LGPL-3.0.txt and GPL-3.0.txt.
+These tools can be built and replaced separately. No FFmpeg library is linked into the extension or host.
+
+Go 1.27.5 runtime and standard library: https://go.dev/src/ — see Go-LICENSE.txt.
+golang.org/x/net/html v0.65.0 — https://github.com/golang/net/tree/v0.65.0/html
+The x/net and x/sys modules share the license in x-sys-LICENSE.txt.
+golang.org/x/sys v0.51.0: https://github.com/golang/sys/tree/v0.51.0 — see x-sys-LICENSE.txt.
+
+Native Messaging implementation references:
+https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging

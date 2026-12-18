@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "YQ视频下载器",
+  "version": "1.0.0",
+  "version_name": "v1.0.0",
+  "incognito": "split",
+  "description": "支持选中解析、画质选择、批量下载、断点续传、空间检查、重复提醒和自定义命名。各浏览器配置独立管理任务，需配套的 Windows 本地组件。",
+  "minimum_chrome_version": "114",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA74Dxf8l3/yqWeM8NyfAPHiSLe+FKb5/0AeuSIXVq2/+BzmZXzLafcyxkrzFlnT3B6Qa5G6kmcJwsdrymEoSppMF5AGPl7vFsCafT/+VQvBPN4j1IPlXQ2+z1F0qVOBU0P417E7HvFbF+6e9D4d7v7DeKKGnqnJsdV4MPd0Yd8EjTV3PPLa0qwCMliEY0FSQYIJu1XBC2qnrlg/ynWc1233qTOqhLHJKed+EnXQ2+3XHRCtsknbtr3FjwmXUUqi5kIrm/olvyaV8szwln974JN2e/s31imFGMrnS1cMY9rg2qgy8AzNDpFKLv45e8XE/FF4Qhi2P0AKgmSBLlWF+z9wIDAQAB",
+  "permissions": ["activeTab", "nativeMessaging", "sidePanel", "declarativeNetRequestWithHostAccess"],
+  "declarative_net_request": {
+    "rule_resources": [{"id": "bili_playback", "enabled": true, "path": "bili-rules.json"}]
+  },
+  "side_panel": {"default_path": "sidepanel.html"},
+  "optional_permissions": ["notifications", "scripting"],
+  "optional_host_permissions": ["https://api.bilibili.com/*", "https://www.douyin.com/*"],
+  "background": {"service_worker": "worker.js"},
+  "action": {
+    "default_title": "YQ视频下载器",
+    "default_popup": "popup.html",
+    "default_icon": {"16": "icons/16.png", "24": "icons/24.png", "32": "icons/32.png", "48": "icons/48.png", "64": "icons/64.png", "128": "icons/128.png", "256": "icons/256.png"}
+  },
+  "icons": {"16": "icons/16.png", "24": "icons/24.png", "32": "icons/32.png", "48": "icons/48.png", "64": "icons/64.png", "128": "icons/128.png", "256": "icons/256.png"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src https://api.bilibili.com; img-src 'self' https:; frame-src 'self'; form-action 'none'"}
+}

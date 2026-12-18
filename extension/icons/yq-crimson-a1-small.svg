@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="18 18 83 83" fill="none">
+  <title>YQ视频下载器 Brand Icon - A1 Crimson Transparent Small Optical Master (16px-32px)</title>
+  <defs>
+    <linearGradient id="ring-grad" x1="20" y1="20" x2="94" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8699" />
+      <stop offset="48%" stop-color="#ED5269" />
+      <stop offset="100%" stop-color="#C62E4B" />
+    </linearGradient>
+    <linearGradient id="bead-grad" x1="81" y1="81" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB4A8" />
+      <stop offset="100%" stop-color="#F0566E" />
+    </linearGradient>
+  </defs>
+  <path d="M66.36 91.78 A33 33 0 1 1 91.78 66.36" stroke="url(#ring-grad)" stroke-width="13.4" stroke-linecap="round" />
+  <circle cx="88.6" cy="88.6" r="7.3" fill="url(#bead-grad)" />
+  <g stroke="url(#ring-grad)" stroke-width="9.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47.8 46.8 C49.2 55.6 59.5 57.6 59.5 64 L59.5 73.6" />
+    <path d="M71.2 46.8 C69.8 55.6 59.5 57.6 59.5 64" />
+  </g>
+</svg>
